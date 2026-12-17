@@ -5,6 +5,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numérotation
 
 ## [1.1.1] - 2026-12-17
 
+### Corrigé
+- Un texte déjà écrit peut de nouveau être modifié : avec l'outil Texte, cliquer dessus rouvre sa zone de saisie au lieu d'en créer une nouvelle par-dessus.
+
 ### Modifié
 - Le numéro de version est toujours affiché : en bas à droite de la fenêtre et sur l'écran d'accueil.
 - L'état des mises à jour est affiché à côté : « ✓ à jour », « ⬆ Mise à jour x.y.z disponible » (badge orange, cliquer pour télécharger) ou « vérification impossible » si le réseau bloque GitHub.

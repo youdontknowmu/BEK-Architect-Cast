@@ -652,6 +652,9 @@ el.viewport.addEventListener('pointerdown', (e) => {
     const layer = drawableLayer(); if (!layer) return;
     drag = { kind: 'arrow', layer, start: p, end: p, unit, g: svgEl('g', {}, el.live) };
   } else if (t === 'text') {
+    // Clic sur un texte existant : on le modifie au lieu d'en créer un nouveau
+    const existing = textAt(p);
+    if (existing) { startTextEditor({ existing }); e.preventDefault(); return; }
     const layer = drawableLayer(); if (!layer) return;
     startTextEditor({ x: p[0], y: p[1], layer });
     e.preventDefault();
@@ -821,6 +824,19 @@ function eraseAt(ev) {
     }
   }
   if (any) S.model.annotations = S.model.annotations.filter((a) => !drag.erased.has(a.id));
+}
+
+/** Texte modifiable (calque visible et non verrouillé) sous un point du plan */
+function textAt(p) {
+  const pad = 4 / S.zoom;
+  const groups = [...el.anno.querySelectorAll('g.interactive[data-type=text]')].reverse(); // le plus au-dessus d'abord
+  for (const g of groups) {
+    const bb = g.getBBox();
+    if (p[0] >= bb.x - pad && p[0] <= bb.x + bb.width + pad && p[1] >= bb.y - pad && p[1] <= bb.y + bb.height + pad) {
+      return S.model.annotations.find((a) => a.id === g.dataset.id) || null;
+    }
+  }
+  return null;
 }
 
 function deleteSelection() {
