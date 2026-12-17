@@ -18,6 +18,9 @@
 html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
 button { font: inherit; color: inherit; }
 svg { stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; fill: currentColor; }
+/* Les calques d'annotation ne doivent pas hériter du style des icônes
+   (sinon le texte reçoit un contour qui le rend illisible) */
+#annoLayer, #liveLayer { stroke: none; stroke-width: 1; fill: none; }
 .hidden { display: none !important; }
 .spacer { flex: 1; }
 kbd { font: 10px/1 Consolas, monospace; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 2px 3px; }
@@ -183,7 +186,8 @@ button.mini.on { color: var(--accent-2); }
 #selectionBar { display: flex; gap: 8px; align-items: center; color: var(--text); }
 #selectionBar select { background: var(--panel-2); color: var(--text); border: 1px solid var(--line); border-radius: 4px; font: inherit; }
 .mini-text { background: var(--panel-2); border: 1px solid var(--line); border-radius: 4px; padding: 1px 8px; cursor: pointer; }
-.mini-text:hover { border-color: var(--danger); color: var(--danger); }
+.mini-text:hover { border-color: var(--accent); }
+#btnSelDelete:hover { border-color: var(--danger); color: var(--danger); }
 #toast { position: fixed; left: 50%; bottom: 46px; transform: translateX(-50%) translateY(20px); background: #111; color: #fff; padding: 8px 16px; border-radius: 20px; opacity: 0; transition: all .25s; pointer-events: none; z-index: 100; border: 1px solid var(--line); }
 #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 

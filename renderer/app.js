@@ -473,6 +473,8 @@ function updateSelectionBar() {
   if (!S.selection.size) { bar.classList.add('hidden'); return; }
   bar.classList.remove('hidden');
   $('#selInfo').textContent = `${S.selection.size} élément${S.selection.size > 1 ? 's' : ''} sélectionné${S.selection.size > 1 ? 's' : ''}`;
+  const hasText = S.model.annotations.some((a) => S.selection.has(a.id) && a.type === 'text');
+  $('#selTextSize').classList.toggle('hidden', !hasText);
   const sel = $('#selMoveLayer');
   sel.innerHTML = '<option value="">Déplacer vers le calque…</option>' +
     S.model.layers.slice().reverse().map((l) => `<option value="${l.id}">${l.name.replace(/</g, '&lt;')}</option>`).join('');
@@ -497,7 +499,19 @@ function setTool(t) {
 function currentStyle() {
   if (S.tool === 'select' && S.selection.size) {
     const a = S.model.annotations.find((x) => S.selection.has(x.id));
-    if (a) return { kind: a.type, st: prefs.styles[a.type] };
+    // Valeurs réelles de l'élément sélectionné, ramenées en pixels écran
+    if (a) {
+      return {
+        kind: a.type,
+        st: {
+          color: a.color,
+          size: Math.round(a.size * S.zoom) || prefs.styles.text.size,
+          width: Math.max(1, Math.round((a.width || 0) * S.zoom)),
+          opacity: a.opacity ?? prefs.styles.highlighter.opacity,
+          bg: a.bg,
+        },
+      };
+    }
   }
   const kind = DRAW_TOOLS.includes(S.tool) ? S.tool : 'pen';
   return { kind, st: prefs.styles[kind] };
@@ -514,11 +528,11 @@ function updateStyleControls() {
   const wr = $('#widthRange');
   if (kind === 'text') {
     $('#widthCtl span').textContent = 'Taille';
-    wr.min = 8; wr.max = 96; wr.value = st.size;
+    wr.min = 6; wr.max = Math.max(120, st.size); wr.value = st.size;
     $('#widthOut').textContent = st.size;
   } else {
     $('#widthCtl span').textContent = 'Épaisseur';
-    wr.min = 1; wr.max = kind === 'highlighter' ? 80 : 30; wr.value = st.width;
+    wr.min = 1; wr.max = Math.max(kind === 'highlighter' ? 80 : 30, st.width); wr.value = st.width;
     $('#widthOut').textContent = st.width;
   }
   $('#opacityCtl').style.display = kind === 'highlighter' ? '' : 'none';
@@ -528,7 +542,7 @@ function updateStyleControls() {
   $('#smoothRange').value = Math.round(prefs.smoothing * 100);
   $('#smoothOut').textContent = Math.round(prefs.smoothing * 100) + ' %';
   $('#textBgCtl').style.display = kind === 'text' ? '' : 'none';
-  $('#textBg').checked = !!prefs.styles.text.bg;
+  $('#textBg').checked = !!st.bg;
 }
 
 /** Applique un changement de style à la sélection (outil Sélection) */
@@ -542,7 +556,7 @@ function applyToSelection(fn) {
 
 function setColor(c) {
   const { kind } = currentStyle();
-  prefs.styles[kind].color = c; savePrefs();
+  if (!(S.tool === 'select' && S.selection.size)) { prefs.styles[kind].color = c; savePrefs(); }
   applyToSelection((a) => { a.color = c; });
   if (textEdit) textEdit.ta.style.color = c;
   updateStyleControls();
@@ -556,8 +570,9 @@ function buildPalette() {
   $('#widthRange').addEventListener('input', (e) => {
     const { kind } = currentStyle();
     const v = +e.target.value;
-    if (kind === 'text') prefs.styles.text.size = v; else prefs.styles[kind].width = v;
     $('#widthOut').textContent = v;
+    if (S.tool === 'select' && S.selection.size) return; // appliqué à la sélection au relâchement
+    if (kind === 'text') prefs.styles.text.size = v; else prefs.styles[kind].width = v;
     savePrefs();
     if (textEdit) positionTextEditor();
   });
@@ -578,7 +593,7 @@ function buildPalette() {
     $('#smoothOut').textContent = e.target.value + ' %';
   });
   $('#textBg').addEventListener('change', (e) => {
-    prefs.styles.text.bg = e.target.checked; savePrefs();
+    if (!(S.tool === 'select' && S.selection.size)) { prefs.styles.text.bg = e.target.checked; savePrefs(); }
     applyToSelection((a) => { if (a.type === 'text') a.bg = e.target.checked; });
   });
 }
@@ -1326,6 +1341,12 @@ $('#btnNextPage').addEventListener('click', () => showPage(S.page + 1));
 $('#btnPresent').addEventListener('click', togglePresent);
 $('#btnFullscreen').addEventListener('click', () => bek.toggleFullscreen());
 $('#btnSelDelete').addEventListener('click', deleteSelection);
+function scaleSelectedText(f) {
+  applyToSelection((a) => { if (a.type === 'text') a.size = r2(Math.max(1, a.size * f)); });
+  updateStyleControls();
+}
+$('#btnTextSmaller').addEventListener('click', () => scaleSelectedText(1 / 1.2));
+$('#btnTextBigger').addEventListener('click', () => scaleSelectedText(1.2));
 $('#selMoveLayer').addEventListener('change', (e) => {
   const id = e.target.value;
   if (!id) return;
