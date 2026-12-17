@@ -3,6 +3,12 @@
 Toutes les évolutions notables de BEK'_ARCHITECT sont notées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numérotation [SemVer](https://semver.org/lang/fr/).
 
+## [1.1.1] - 2026-12-17
+
+### Modifié
+- Le numéro de version est toujours affiché : en bas à droite de la fenêtre et sur l'écran d'accueil.
+- L'état des mises à jour est affiché à côté : « ✓ à jour », « ⬆ Mise à jour x.y.z disponible » (badge orange, cliquer pour télécharger) ou « vérification impossible » si le réseau bloque GitHub.
+
 ## [1.1.0] - 2026-12-17
 
 ### Corrigé

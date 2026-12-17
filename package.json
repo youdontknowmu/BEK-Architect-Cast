@@ -1,6 +1,6 @@
 {
   "name": "bek-architect",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Annotation de plans PDF en réunion, avec calques et versions",
   "main": "main.js",
   "scripts": {

@@ -1212,33 +1212,42 @@ async function openSettings() {
 // Mises à jour : simple notification, jamais bloquante
 // ---------------------------------------------------------------------------
 let lastUpdate = null;
+let appVersion = '';
+// Version toujours visible : barre d'état et écran d'accueil
+bek.appInfo().then((info) => {
+  appVersion = info.version;
+  const b = $('#updateBadge');
+  if (!lastUpdate) { b.textContent = `v${appVersion}`; b.title = 'Version de BEK\'_ARCHITECT. Cliquez pour vérifier les mises à jour.'; b.classList.remove('hidden'); }
+  $('#welcomeVersion').textContent = `Version ${appVersion}`;
+});
 function showUpdateResult(r, { manual = false } = {}) {
   lastUpdate = r;
   const badge = $('#updateBadge');
   const st = $('#updStatus');
-  badge.classList.remove('available');
+  badge.classList.remove('available', 'hidden');
+  const v = `v${appVersion}`;
   if (r.status === 'update') {
-    badge.textContent = `⬆ Mise à jour ${r.latest} disponible`;
-    badge.title = 'Ouvrir la page de téléchargement';
+    badge.textContent = `${v} · ⬆ Mise à jour ${r.latest} disponible`;
+    badge.title = 'Ouvrir la page de téléchargement de la nouvelle version';
     badge.classList.add('available');
-    badge.classList.remove('hidden');
     st.textContent = `Version ${r.latest} disponible (vous avez la ${r.current}).`;
     if (manual) toast(`Version ${r.latest} disponible : cliquez sur le badge en bas à droite`, 4000);
-    else toast(`Une mise à jour de BEK'_ARCHITECT est disponible (${r.latest})`, 4000);
+    else toast(`Nouvelle version ${r.latest} disponible : cliquez sur le badge orange en bas à droite`, 8000);
   } else if (r.status === 'uptodate') {
-    badge.classList.add('hidden');
+    badge.textContent = `${v} · ✓ à jour`;
+    badge.title = 'Vous avez la dernière version. Cliquez pour les réglages des mises à jour.';
     st.textContent = `✓ À jour (version ${r.current}).`;
     if (manual) toast('BEK\'_ARCHITECT est à jour');
   } else {
-    badge.textContent = 'Mises à jour : vérification impossible';
+    badge.textContent = `${v} · mises à jour : vérification impossible`;
     badge.title = `Le réseau ne permet pas de joindre GitHub (${r.error || 'inconnu'}). L'application fonctionne normalement.`;
-    badge.classList.remove('hidden');
     st.textContent = `Impossible de vérifier les mises à jour (réseau bloqué ou hors ligne : ${r.error || 'inconnu'}).`;
     if (manual) toast('Impossible de vérifier les mises à jour (réseau)', 3500);
   }
 }
 async function checkUpdate(manual = false) {
   $('#updStatus').textContent = 'Vérification…';
+  $('#updateBadge').textContent = `v${appVersion} · vérification des mises à jour…`;
   let r;
   try { r = await bek.checkUpdate(); } catch (e) { r = { status: 'unreachable', error: String(e.message || e) }; }
   showUpdateResult(r, { manual });
