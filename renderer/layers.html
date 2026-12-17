@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' bek:; script-src 'self' bek:; style-src 'self' bek: 'unsafe-inline'">
+  <title>Calques - BEK'_ARCHITECT</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="layers-window">
+  <div id="lw">
+    <div class="lw-head">
+      <span class="panel-title" id="lwTitle">Calques</span>
+      <button id="btnRedock" class="mini" title="Ré-ancrer dans la fenêtre principale"><svg viewBox="0 0 24 24"><path d="M10 20H4v-6M4 20l8-8M6 10V4h14v14h-6" fill="none"/></svg></button>
+    </div>
+    <div class="lw-body" id="lwBody"></div>
+    <div class="lw-foot">
+      <label title="La fenêtre reste au-dessus des autres"><input type="checkbox" id="optOnTop"> Toujours au premier plan</label>
+      <label title="Teams, Zoom, Meet… ne verront pas cette fenêtre, même si vous partagez tout l'écran"><input type="checkbox" id="optHideCapture"> Invisible dans le partage d'écran</label>
+      <span>1…9 : afficher/masquer · Ctrl+1…9 : calque actif · Alt+clic œil : solo</span>
+    </div>
+  </div>
+  <script type="module" src="layers.js"></script>
+</body>
+</html>

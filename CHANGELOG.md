@@ -1,0 +1,22 @@
+# Historique des versions
+
+Toutes les évolutions notables de BEK'_ARCHITECT sont notées ici.
+Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numérotation [SemVer](https://semver.org/lang/fr/).
+
+## [1.0.0] - 2026-12-17
+
+Première version.
+
+### Ajouté
+- Ouverture des plans PDF (toutes tailles, jusqu'au A0), zoom à la molette, déplacement à la main, rendu net même en zoom très fort.
+- Outils d'annotation : trait libre, surligneur (opacité réglable, trait droit avec Maj), flèche, texte (avec fond blanc optionnel), gomme, sélection pour déplacer, recolorer ou supprimer.
+- Lissage des traits à main levée, réglable de 0 à 100 % : le tremblement de la souris disparaît sans déformer le dessin, et les formes fermées (ronds, entourages) sont refermées proprement.
+- Calques : création, renommage, couleur d'étiquette, verrouillage, réordonnancement par glisser-déposer, duplication, affichage seul (Alt+clic). Touches 1 à 9 pour afficher ou masquer, Ctrl+1 à 9 pour choisir le calque actif.
+- Panneau des calques déplaçable, et détachable dans une fenêtre séparée pour un 2e écran. Cette fenêtre peut être rendue invisible dans le partage d'écran (Teams, Zoom, Meet…).
+- Versions : F5 enregistre une version horodatée, F9 permet de les parcourir avec aperçu immédiat et de les restaurer (annulable avec Ctrl+Z).
+- Enregistrement automatique dans un fichier `plan.pdf.bek.json` à côté du PDF (le PDF d'origine n'est jamais modifié).
+- Export d'un PDF annoté : chaque calque visible devient un calque PDF dans Acrobat, Bluebeam, Foxit…
+- Mode projection (Tab) qui masque toute l'interface, plein écran (F11).
+- Entrée « Projeter dans BEK'_ARCHITECT » dans le clic droit de l'Explorateur Windows, sans droits administrateur.
+- Application portable : rien à installer, données conservées dans le dossier `data` à côté de l'application.
+- Vérification des mises à jour au démarrage : un badge signale une nouvelle version. Si le réseau bloque l'accès à GitHub, l'application l'indique simplement (« vérification impossible ») et continue de fonctionner normalement.

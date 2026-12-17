@@ -1,0 +1,30 @@
+{
+  "name": "bek-architect",
+  "version": "1.0.0",
+  "description": "Annotation de plans PDF en réunion, avec calques et versions",
+  "main": "main.js",
+  "scripts": {
+    "vendor": "node scripts/vendor.js",
+    "start": "node scripts/vendor.js && electron .",
+    "dist": "node scripts/vendor.js && node scripts/build-win.mjs"
+  },
+  "author": "Antoine",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^5.7.284"
+  },
+  "devDependencies": {
+    "@electron/asar": "^4.3.4",
+    "electron": "^45.8.1",
+    "png-to-ico": "^3.0.2",
+    "resedit": "^3.1.1"
+  },
+  "productName": "BEK'_ARCHITECT",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/youdontknowmu/BEK-Architect-Cast.git"
+  },
+  "homepage": "https://github.com/youdontknowmu/BEK-Architect-Cast"
+}

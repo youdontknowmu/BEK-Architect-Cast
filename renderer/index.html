@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' bek: blob: data:; script-src 'self' bek: 'wasm-unsafe-eval'; style-src 'self' bek: 'unsafe-inline'; img-src 'self' bek: blob: data:; font-src 'self' bek: data:; worker-src 'self' bek: blob:">
+  <title>BEK'_ARCHITECT</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <header id="toolbar">
+      <div class="brand" title="BEK'_ARCHITECT">BEK'<span>_ARCHITECT</span></div>
+
+      <div class="group">
+        <button id="btnOpen" class="tb" title="Ouvrir un PDF (Ctrl+O)"><svg viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v1H7.5a2 2 0 0 0-1.9 1.4L3 18z"/><path d="M6 11h16l-3 9H3z"/></svg><span>Ouvrir</span></button>
+        <button id="btnSaveVersion" class="tb" title="Enregistrer une version horodatée (F5)"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z" fill="none"/><path d="M8 3v5h7V3M8 14h8v7H8z" fill="none"/></svg><span>Version</span><kbd>F5</kbd></button>
+        <button id="btnVersions" class="tb" title="Parcourir les versions (F9)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none"/><path d="M12 7v5l3.5 2" fill="none"/></svg><span>Versions</span><kbd>F9</kbd></button>
+        <button id="btnExport" class="tb" title="Exporter un PDF avec les calques visibles (Ctrl+E)"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3" fill="none"/></svg><span>Exporter</span></button>
+      </div>
+
+      <div class="group tools" id="tools">
+        <button class="tool" data-tool="select" title="Sélection / déplacement (V)"><svg viewBox="0 0 24 24"><path d="M5 3l13 8-6 1.5L9 19z"/></svg></button>
+        <button class="tool" data-tool="pan" title="Main : déplacer le plan (H, ou maintenir Espace, ou clic molette)"><svg viewBox="0 0 24 24"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5V4a1.5 1.5 0 0 1 3 0v7m0-6a1.5 1.5 0 0 1 3 0v7m0-4.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-2a6 6 0 0 1-5-2.7L4.3 15a1.5 1.5 0 0 1 2.4-1.8L8 15" fill="none"/></svg></button>
+        <span class="sep"></span>
+        <button class="tool" data-tool="pen" title="Trait libre (P)"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z" fill="none"/><path d="M14 7l3 3"/></svg></button>
+        <button class="tool" data-tool="highlighter" title="Surligneur (S) - Maj pour un trait droit"><svg viewBox="0 0 24 24"><path d="M5 21h7" /><path d="M9 17l-3-3 9-9 5 5-9 9z" fill="none"/><path d="M6 14l-2 4 3 1 2-2" fill="none"/></svg></button>
+        <button class="tool" data-tool="arrow" title="Flèche (A) - Maj pour aligner"><svg viewBox="0 0 24 24"><path d="M4 20L19 5" fill="none"/><path d="M10 5h9v9" fill="none"/></svg></button>
+        <button class="tool" data-tool="text" title="Texte (T)"><svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v15M9 20h6" fill="none"/></svg></button>
+        <button class="tool" data-tool="eraser" title="Gomme : efface les annotations touchées (E)"><svg viewBox="0 0 24 24"><path d="M3 17l9-9 7 7-5 5H8z" fill="none"/><path d="M8 20h13" fill="none"/><path d="M8 12l6 6" fill="none"/></svg></button>
+      </div>
+
+      <div class="group" id="styleGroup">
+        <div id="palette" class="palette"></div>
+        <label class="color-custom" title="Autre couleur"><input type="color" id="colorPicker" value="#e03131"></label>
+        <label class="slider" id="widthCtl" title="Épaisseur (en pixels à l'écran)"><span>Épaisseur</span><input type="range" id="widthRange" min="1" max="60" step="1"><output id="widthOut"></output></label>
+        <label class="slider" id="opacityCtl" title="Opacité du surligneur"><span>Opacité</span><input type="range" id="opacityRange" min="10" max="100" step="5"><output id="opacityOut"></output></label>
+        <label class="slider" id="smoothCtl" title="Lissage des traits à main levée"><span>Lissage</span><input type="range" id="smoothRange" min="0" max="100" step="5"><output id="smoothOut"></output></label>
+        <label class="check" id="textBgCtl" title="Fond blanc derrière le texte"><input type="checkbox" id="textBg"><span>Fond</span></label>
+      </div>
+
+      <div class="group">
+        <button id="btnUndo" class="tb icon" title="Annuler (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5" fill="none"/><path d="M4 9h10a6 6 0 0 1 0 12h-3" fill="none"/></svg></button>
+        <button id="btnRedo" class="tb icon" title="Rétablir (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5" fill="none"/><path d="M20 9H10a6 6 0 0 0 0 12h3" fill="none"/></svg></button>
+      </div>
+
+      <div class="spacer"></div>
+
+      <div class="group" id="pageNav">
+        <button id="btnPrevPage" class="tb icon" title="Page précédente (Page préc.)"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none"/></svg></button>
+        <span id="pageInfo">-</span>
+        <button id="btnNextPage" class="tb icon" title="Page suivante (Page suiv.)"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none"/></svg></button>
+      </div>
+      <div class="group">
+        <button id="btnZoomOut" class="tb icon" title="Zoom arrière (-)"><svg viewBox="0 0 24 24"><path d="M5 12h14" fill="none"/></svg></button>
+        <span id="zoomInfo">100 %</span>
+        <button id="btnZoomIn" class="tb icon" title="Zoom avant (+)"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" fill="none"/></svg></button>
+        <button id="btnFit" class="tb icon" title="Ajuster à la fenêtre (F)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none"/></svg></button>
+      </div>
+      <div class="group">
+        <button id="btnLayers" class="tb" title="Afficher / masquer le panneau des calques (L)"><svg viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z" fill="none"/><path d="M3 13l9 5 9-5" fill="none"/></svg><span>Calques</span></button>
+        <button id="btnPresent" class="tb icon" title="Mode projection : masquer l'interface (Tab)"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1" fill="none"/><path d="M12 16v4M8 20h8" fill="none"/></svg></button>
+        <button id="btnFullscreen" class="tb icon" title="Plein écran (F11)"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none"/></svg></button>
+        <button id="btnSettings" class="tb icon" title="Réglages et aide"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" fill="none"/></svg></button>
+      </div>
+    </header>
+
+    <main id="viewport" tabindex="-1">
+      <div id="stage">
+        <canvas id="pdfCanvas"></canvas>
+        <canvas id="detailCanvas"></canvas>
+        <svg id="annoLayer" xmlns="http://www.w3.org/2000/svg"></svg>
+        <svg id="liveLayer" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+      <div id="welcome">
+        <div class="welcome-card">
+          <div class="welcome-logo">BEK'<span>_ARCHITECT</span></div>
+          <p>Ouvrez un plan PDF pour commencer l'annotation.</p>
+          <button id="btnOpenWelcome" class="primary">Ouvrir un plan PDF</button>
+          <p class="hint">ou glissez-déposez un fichier PDF ici</p>
+          <div id="recentList"></div>
+        </div>
+      </div>
+      <div id="dropHint">Déposer le PDF pour l'ouvrir</div>
+      <div id="presentHint">Mode projection - Tab pour réafficher l'interface</div>
+    </main>
+
+    <!-- Panneau des calques ancré (déplaçable dans la fenêtre) -->
+    <section id="layersDock" class="floating-panel">
+      <div class="panel-head" id="layersDockHead">
+        <span class="panel-title">Calques</span>
+        <button id="btnDetach" class="mini" title="Détacher dans une fenêtre séparée (pour un 2e écran)"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-8 8M18 14v6H4V6h6" fill="none"/></svg></button>
+        <button id="btnDockClose" class="mini" title="Masquer (L)"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none"/></svg></button>
+      </div>
+      <div class="panel-body" id="layersDockBody"></div>
+    </section>
+
+    <!-- Versions (F9) -->
+    <section id="versionsPanel" class="overlay hidden">
+      <div class="versions-card">
+        <div class="versions-head">
+          <h2>Versions des annotations</h2>
+          <span class="hint">↑ ↓ pour prévisualiser · Entrée pour restaurer · Échap pour revenir</span>
+        </div>
+        <ul id="versionsList"></ul>
+        <div class="versions-foot">
+          <button id="btnVersionNow">Enregistrer l'état actuel (F5)</button>
+          <span class="spacer"></span>
+          <button id="btnVersionRestore" class="primary">Restaurer cette version</button>
+          <button id="btnVersionClose">Fermer</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Réglages -->
+    <section id="settingsPanel" class="overlay hidden">
+      <div class="settings-card">
+        <h2>Réglages</h2>
+        <h3>Menu clic droit de Windows</h3>
+        <p class="muted">Ajoute « Projeter dans BEK'_ARCHITECT » au clic droit sur les fichiers PDF. Aucun droit administrateur n'est nécessaire (réglage propre à votre session Windows).</p>
+        <div class="row"><span id="ctxStatus">…</span><span class="spacer"></span><button id="btnCtxToggle">…</button></div>
+        <h3>Fenêtre des calques détachée</h3>
+        <label class="check-line"><input type="checkbox" id="optOnTop"> Toujours au premier plan</label>
+        <label class="check-line"><input type="checkbox" id="optHideCapture"> Invisible dans le partage d'écran (Teams, Zoom, Meet…)</label>
+        <h3>Mises à jour</h3>
+        <p class="muted">L'application vérifie au démarrage si une nouvelle version existe sur GitHub. Si le réseau bloque l'accès, elle l'indique simplement et continue de fonctionner normalement.</p>
+        <label class="check-line"><input type="checkbox" id="optAutoUpdate"> Vérifier automatiquement au démarrage</label>
+        <div class="row"><span id="updStatus" class="muted">…</span><span class="spacer"></span><button id="btnCheckUpdate">Vérifier maintenant</button></div>
+        <h3>Raccourcis clavier</h3>
+        <table class="keys">
+          <tr><td>V / H</td><td>Sélection / Main (ou Espace maintenu, clic molette)</td></tr>
+          <tr><td>P · S · A · T · E</td><td>Trait libre · Surligneur · Flèche · Texte · Gomme</td></tr>
+          <tr><td>Molette</td><td>Zoom · F : ajuster à la fenêtre</td></tr>
+          <tr><td>1 … 9</td><td>Afficher / masquer le calque n°</td></tr>
+          <tr><td>Ctrl + 1 … 9</td><td>Choisir le calque actif</td></tr>
+          <tr><td>F5 / F9</td><td>Enregistrer une version / parcourir les versions</td></tr>
+          <tr><td>Ctrl+Z / Ctrl+Y</td><td>Annuler / Rétablir</td></tr>
+          <tr><td>Suppr</td><td>Supprimer la sélection</td></tr>
+          <tr><td>Tab · F11</td><td>Mode projection · Plein écran</td></tr>
+          <tr><td>L</td><td>Panneau des calques</td></tr>
+          <tr><td>Page préc. / suiv.</td><td>Changer de page</td></tr>
+        </table>
+        <p class="muted small" id="appInfo"></p>
+        <div class="row"><span class="spacer"></span><button id="btnSettingsClose" class="primary">Fermer</button></div>
+      </div>
+    </section>
+
+    <footer id="statusbar">
+      <span id="statusFile">Aucun fichier</span>
+      <span id="statusLayer"></span>
+      <span id="selectionBar" class="hidden">
+        <span id="selInfo"></span>
+        <select id="selMoveLayer" title="Déplacer la sélection vers un autre calque"></select>
+        <button id="btnSelDelete" class="mini-text">Supprimer</button>
+      </span>
+      <span class="spacer"></span>
+      <button id="updateBadge" class="update-badge hidden"></button>
+      <span id="statusSave"></span>
+    </footer>
+    <div id="toast"></div>
+  </div>
+  <script src="vendor/pdf-lib.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

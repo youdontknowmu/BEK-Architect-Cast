@@ -1,0 +1,45 @@
+BEK'_ARCHITECT - Annotation de plans PDF en réunion
+====================================================
+
+INSTALLATION (aucune)
+- Dézippez le dossier où vous voulez (Documents, clé USB, bureau...).
+- Lancez BEK_ARCHITECT.exe. Aucun droit administrateur n'est nécessaire.
+- Au premier lancement, Windows SmartScreen peut afficher « Windows a protégé
+  votre ordinateur » (l'application n'est pas signée) : cliquez sur
+  « Informations complémentaires » puis « Exécuter quand même ».
+
+MENU CLIC DROIT « Projeter dans BEK'_ARCHITECT »
+- Dans l'application : bouton Réglages (roue dentée) > « Ajouter au menu clic droit ».
+- Sous Windows 11, l'entrée se trouve dans « Afficher plus d'options »
+  (ou Maj + clic droit).
+- Si vous déplacez le dossier de l'application, relancez-la une fois :
+  le menu se met à jour tout seul.
+
+OÙ SONT ENREGISTRÉES LES ANNOTATIONS ?
+- Dans un fichier à côté du PDF : « monplan.pdf.bek.json »
+  (calques, annotations et toutes les versions F5).
+- Enregistrement automatique à chaque modification.
+- Si le dossier du PDF est en lecture seule, la copie va dans le dossier
+  « data » de l'application.
+- Le PDF d'origine n'est jamais modifié. « Exporter » crée un nouveau PDF
+  avec les calques visibles (ils restent des calques PDF dans Acrobat).
+
+RACCOURCIS
+  V / H          Sélection / Main (ou Espace maintenu, clic molette, clic droit)
+  P S A T E      Trait libre, Surligneur, Flèche, Texte, Gomme
+  Molette        Zoom          F : ajuster à la fenêtre
+  1 ... 9        Afficher / masquer le calque n°
+  Ctrl+1 ... 9   Choisir le calque actif
+  Alt+1 ... 9    Afficher ce calque seul
+  F5             Enregistrer une version horodatée
+  F9             Parcourir les versions (flèches + Entrée pour restaurer)
+  Ctrl+Z / Y     Annuler / Rétablir
+  Tab            Mode projection (masque l'interface)
+  F11            Plein écran
+  L              Panneau des calques
+
+DEUX ÉCRANS
+- Dans le panneau Calques, le bouton « Détacher » ouvre les calques dans une
+  fenêtre séparée : glissez-la sur le 2e écran.
+- Par défaut elle est invisible dans le partage d'écran (Teams, Zoom...),
+  même si vous partagez tout l'écran (Windows 10 version 2004 ou plus récent).
