@@ -3,7 +3,7 @@
 Toutes les évolutions notables de BEK'_ARCHITECT sont notées ici.
 Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numérotation [SemVer](https://semver.org/lang/fr/).
 
-## [1.0.1] - 2026-12-17
+## [1.1.0] - 2026-12-17
 
 ### Corrigé
 - Le texte recevait un contour clair qui le rendait illisible une fois validé.
@@ -11,6 +11,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), numérotation
 ### Ajouté
 - Taille d'un texte modifiable après coup : avec l'outil Sélection, cliquez sur le texte puis utilisez le curseur « Taille » ou les boutons A− / A+ de la barre du bas. Double-clic pour modifier son contenu.
 - Le curseur de taille, la couleur et l'option « Fond » affichent désormais les valeurs de l'élément sélectionné.
+- Titre facultatif pour les versions : dans la liste des versions (F9), le crayon ✎ (ou un double-clic) permet d'ajouter un titre ou une note, par exemple « Version 2 - Chambre bien faite ». Le numéro de version ne change jamais, même si une autre version est supprimée. F5 enregistre toujours sans rien demander.
 
 ## [1.0.0] - 2026-12-17
 

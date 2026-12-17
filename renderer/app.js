@@ -19,6 +19,7 @@ const SVGNS = 'http://www.w3.org/2000/svg';
 const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-5);
 const clone = (o) => structuredClone(o);
 const r2 = (v) => Math.round(v * 100) / 100;
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dpr = () => window.devicePixelRatio || 1;
 
 const PALETTE = ['#e03131', '#f08c00', '#ffd43b', '#2f9e44', '#1c7ed6', '#7048e8', '#d6336c', '#212529', '#ffffff'];
@@ -195,7 +196,7 @@ async function openFile(path) {
       S.model = saved.data.current;
       if (!S.model.layers || !S.model.layers.length) S.model = defaultModel();
       S.model.annotations = S.model.annotations || [];
-      S.versions = saved.data.versions || [];
+      S.versions = normalizeVersions(saved.data.versions || []);
       S.activeLayerId = saved.data.activeLayerId;
       S.sidecar = saved.file;
       $('#statusSave').textContent = `Annotations rechargées (${S.model.annotations.length} éléments, ${S.versions.length} versions)`;
@@ -1051,11 +1052,34 @@ function toggleLayersPanel() {
 // ---------------------------------------------------------------------------
 // Versions (F5 / F9)
 // ---------------------------------------------------------------------------
-function saveVersion(label) {
+// Une version garde un numéro fixe (« Version 3 ») et peut recevoir un titre
+// facultatif (« Version 3 - Chambre bien faite »).
+function normalizeVersions(list) {
+  let max = 0;
+  for (const v of list) if (Number.isInteger(v.number)) max = Math.max(max, v.number);
+  list.forEach((v, i) => {
+    if (!Number.isInteger(v.number)) {
+      // anciens fichiers : on récupère le numéro et le titre depuis l'ancien libellé
+      const m = /^Version (\d+)(?:\s*-\s*(.*))?$/.exec(v.label || '');
+      v.number = m ? +m[1] : ++max;
+      if (m) v.title = m[2] || v.title || '';
+      else if (v.label && v.title === undefined) v.title = v.label;
+      max = Math.max(max, v.number);
+    }
+    v.title = v.title || '';
+    v.label = versionLabel(v);
+  });
+  return list;
+}
+function versionLabel(v) { return `Version ${v.number}` + (v.title ? ` - ${v.title}` : ''); }
+const nextVersionNumber = () => S.versions.reduce((m, v) => Math.max(m, v.number || 0), 0) + 1;
+
+function saveVersion(title = '') {
   if (!S.pdf) return;
   if (textEdit) commitText();
   const date = new Date().toISOString();
-  const v = { id: uid(), date, label: label || `Version ${S.versions.length + 1}`, model: clone(S.model), activeLayerId: S.activeLayerId };
+  const v = { id: uid(), date, number: nextVersionNumber(), title, model: clone(S.model), activeLayerId: S.activeLayerId };
+  v.label = versionLabel(v);
   S.versions.push(v);
   saveNow();
   broadcastLayers();
@@ -1107,7 +1131,7 @@ function renderVersionsList() {
   const items = [{ current: true }, ...S.versions.slice().reverse()];
   ul.innerHTML = items.map((v, i) => v.current
     ? `<li data-i="0" class="${S.versionIndex === 0 ? 'selected' : ''}"><span class="v-label current">État actuel</span><span class="v-meta">${S.model.annotations.length} annotations</span></li>`
-    : `<li data-i="${i}" class="${S.versionIndex === i ? 'selected' : ''}"><span class="v-label">${v.label.replace(/</g, '&lt;')}</span><span class="v-meta">${formatDate(v.date)} · ${v.model.annotations.length} annot.</span><button class="mini v-del" title="Supprimer cette version">✕</button></li>`).join('');
+    : `<li data-i="${i}" class="${S.versionIndex === i ? 'selected' : ''}" title="Double-clic ou crayon : donner un titre à cette version"><span class="v-label"><span class="v-num">Version ${v.number}</span>${v.title ? `<span class="v-title">- ${esc(v.title)}</span>` : ''}<button class="mini v-edit" title="Ajouter ou modifier le titre">✎</button></span><span class="v-meta">${formatDate(v.date)} · ${v.model.annotations.length} annot.</span><button class="mini v-del" title="Supprimer cette version">✕</button></li>`).join('');
   ul.querySelectorAll('li').forEach((li) => {
     const i = +li.dataset.i;
     li.addEventListener('click', (e) => {
@@ -1122,17 +1146,25 @@ function renderVersionsList() {
       }
       previewVersion(i);
     });
-    li.addEventListener('dblclick', (e) => {
+    const editTitle = () => {
       if (i === 0) return;
       const v = S.versions[S.versions.length - i];
       const span = li.querySelector('.v-label');
-      span.innerHTML = '<input type="text">';
+      span.innerHTML = `<span class="v-num">Version ${v.number} -</span><input type="text" placeholder="Titre ou note (facultatif)">`;
       const inp = span.querySelector('input');
-      inp.value = v.label; inp.focus(); inp.select();
-      const fin = (ok) => { if (ok && inp.value.trim()) { v.label = inp.value.trim(); saveNow(); broadcastLayers(); } renderVersionsList(); };
+      inp.value = v.title || ''; inp.focus(); inp.select();
+      let done = false;
+      const fin = (ok) => {
+        if (done) return; done = true;
+        if (ok) { v.title = inp.value.trim(); v.label = versionLabel(v); saveNow(); broadcastLayers(); }
+        renderVersionsList();
+      };
       inp.addEventListener('keydown', (ev) => { ev.stopPropagation(); if (ev.key === 'Enter') fin(true); if (ev.key === 'Escape') fin(false); });
-      inp.addEventListener('blur', () => fin(true), { once: true });
-    });
+      inp.addEventListener('click', (ev) => ev.stopPropagation());
+      inp.addEventListener('blur', () => fin(true));
+    };
+    li.querySelector('.v-edit')?.addEventListener('click', (e) => { e.stopPropagation(); editTitle(); });
+    li.addEventListener('dblclick', editTitle);
   });
   const sel = ul.querySelector('.selected');
   if (sel) sel.scrollIntoView({ block: 'nearest' });
